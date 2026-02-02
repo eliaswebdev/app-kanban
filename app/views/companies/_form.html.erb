@@ -1,0 +1,10 @@
+<%= bootstrap_form_with(model: @company, local: true) do |f| %>
+  <%= show_errors_for(f.object) %>
+  <div class="mb-3">
+    <%= f.text_field :name, required: false %>
+  </div>
+  <div class="d-flex gap-2">
+    <%= f.submit class: "btn btn-primary" %>
+    <%= link_to 'Cancel', url_for(action: :index), class: "btn btn-secondary" %>
+  </div>
+<% end %>

@@ -1,0 +1,24 @@
+<%# frozen_string_literal: true %>
+<%%= bootstrap_form_with(model: @<%= singular_table_name %>, local: true) do |f| %>
+<%%= show_errors_for(f.object) %>
+<% attributes.reject { |a| %w[id created_at updated_at].include?(a.name) }.each do |attribute| -%>
+  <div class="mb-3">
+    <% if attribute.type == :text %>
+      <%%= f.text_area :<%= attribute.name %>, rows: 3 %>
+    <% elsif attribute.type == :boolean %>
+      <div class="form-check">
+        <%%= f.check_box :<%= attribute.name %>, class: "form-check-input" %>
+        <%%= f.label :<%= attribute.name %>, class: "form-check-label" %>
+      </div>
+    <% elsif attribute.type.to_s =~ /date|time|timestamp/ %>
+      <%%= f.date_field :<%= attribute.name %> %>
+    <% else %>
+      <%%= f.text_field :<%= attribute.name %> %>
+    <% end %>
+  </div>
+<% end -%>
+<div class="d-flex gap-2 justify-content-end">
+  <%%= f.submit class: "btn btn-primary" %>
+  <%%= link_to 'Cancel', url_for(action: :index), class: "btn btn-secondary" %>
+</div>
+<%% end %>
