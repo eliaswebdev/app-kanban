@@ -1,5 +1,5 @@
 class CompaniesController < ApplicationController
-  before_action :set_company, only: %i[ show edit update destroy ]
+  before_action :set_company, only: %i[ show edit update destroy tasks]
 
   # GET /companies or /companies.json
   def index
@@ -55,6 +55,10 @@ class CompaniesController < ApplicationController
       format.html { redirect_to companies_path, notice: "Company was successfully destroyed.", status: :see_other }
       format.json { head :no_content }
     end
+  end
+
+  def tasks
+    @tasks = @company.tasks
   end
 
   private

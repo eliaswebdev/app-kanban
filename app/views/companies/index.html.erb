@@ -1,16 +1,15 @@
 <p style="color: green"><%= notice %></p>
-
 <% content_for :title, "Companies" %>
-
-<h1>Companies</h1>
-
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1>Companies</h1>
+  <%= link_to "New company", new_company_path, class: "btn btn-success" %>
+</div>
 <div id="companies">
   <% @companies.each do |company| %>
     <%= render company %>
-    <p>
-      <%= link_to "Show this company", company %>
-    </p>
+    <div>
+      <%= link_to "Show", company, class: "btn btn-primary" %>
+      <%= link_to "Kanban Board", tasks_company_path(company), class: "btn btn-secondary" %>
+    </div>
   <% end %>
 </div>
-
-<%= link_to "New company", new_company_path %>
