@@ -1,0 +1,19 @@
+<%= bootstrap_form_with(model: @task, local: true) do |f| %>
+  <%= show_errors_for(f.object) %>
+  <div class="mb-3">
+    <%= f.select :company_id, Company.all.collect { |c| [c.name, c.id] }, prompt: 'Selecione' %>
+  </div>
+  <div class="mb-3">
+    <%= f.text_field :name %>
+  </div>
+  <div class="mb-3">
+    <%= f.text_area :description, rows: 3 %>
+  </div>
+  <div class="mb-3">
+    <%= f.select :status, Task.statuses.keys.map { |status| [status.humanize, status] }, prompt: 'Selecione' %>
+  </div>
+  <div class="d-flex gap-2 justify-content-end">
+    <%= f.submit class: "btn btn-primary" %>
+    <%= link_to 'Cancel', url_for(action: :index), class: "btn btn-secondary" %>
+  </div>
+<% end %>
