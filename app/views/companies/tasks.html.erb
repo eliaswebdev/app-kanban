@@ -1,12 +1,12 @@
 <h1>Kanban Board for <%= @company.name %></h1>
-<div id="kanban-board">
+<div id="kanban-board" data-controller="kanban">
   <% statuses = Task.statuses.keys %>
   <% statuses.each do |status| %>
-    <div class="kanban-column">
+    <div class="kanban-column" data-status="<%= status %>">
       <h6 class="kanban-column-header"><%= status.titleize %></h6>
-      <div class="kanban-tasks">
+      <div class="kanban-tasks h-100">
         <% @tasks.where(status: status).each do |task| %>
-          <div class="kanban-card" id="<%= dom_id(task) %>">
+          <div class="kanban-card" id="<%= dom_id(task) %>" data-task-id="<%= task.id %>">
             <h3 class="kanban-card-title"><%= task.name %></h3>
             <p class="kanban-card-description"><%= task.description %></p>
             <p><%= task.status %></p>
