@@ -1,0 +1,17 @@
+<div id="kanban-board" data-controller="kanban">
+  <% statuses = Task.statuses.keys %>
+  <% statuses.each do |status| %>
+    <div class="kanban-column" data-status="<%= status %>">
+      <h6 class="kanban-column-header"><%= status.titleize %></h6>
+      <div class="kanban-tasks h-100 py-3">
+        <% (tasks || company.tasks).where(status: status).each do |task| %>
+          <div class="kanban-card m-3" id="<%= dom_id(task) %>" data-task-id="<%= task.id %>">
+            <h3 class="kanban-card-title"><%= task.name %></h3>
+            <p class="kanban-card-description"><%= task.description %></p>
+            <p><%= task.status %></p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>

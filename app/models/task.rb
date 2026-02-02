@@ -9,4 +9,17 @@ class Task < ApplicationRecord
   ## VALIDATIONS
   validates :name, presence: true
   validates :status, presence: true, inclusion: { in: statuses.keys }
+
+  after_update_commit :broadcast_kanban_board
+
+  private
+
+  def broadcast_kanban_board
+    return unless company
+
+    broadcast_replace_to "company_#{company.id}_kanban",
+      target: "kanban-board",
+      partial: "companies/kanban_board",
+      locals: { company: company, tasks: company.tasks }
+  end
 end
