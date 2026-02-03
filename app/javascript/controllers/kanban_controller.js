@@ -1,70 +1,26 @@
 import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {
+  static targets = ["board", "card", "column", "modal", "statusField"];
+
   connect() {
-    this.setupCards();
-    this.setupColumns();
-    this.placeholder = null;
+    this.placeholder = document.createElement("div");
+    this.placeholder.className = "kanban-placeholder";
     this._dragImage = null;
-  }
-
-  setupCards() {
-    this.element.querySelectorAll(".kanban-card").forEach((card) => {
-      card.draggable = true;
-      card.removeEventListener("dragstart", this._dragStart);
-      this._dragStart = this.dragStart.bind(this);
-      card.addEventListener("dragstart", this._dragStart);
-
-      // ensure dragend cleans up visual state
-      card.removeEventListener("dragend", this._dragEnd);
-      this._dragEnd = this.dragEnd.bind(this);
-      card.addEventListener("dragend", this._dragEnd);
-    });
-  }
-
-  setupColumns() {
-    this.element.querySelectorAll(".kanban-tasks").forEach((column) => {
-      column.removeEventListener("dragover", this._dragOver);
-      column.removeEventListener("drop", this._drop);
-      column.removeEventListener("dragenter", this._dragEnter);
-      column.removeEventListener("dragleave", this._dragLeave);
-      this._dragOver = this.dragOver.bind(this);
-      this._drop = this.drop.bind(this);
-      this._dragEnter = this.dragEnter.bind(this);
-      this._dragLeave = this.dragLeave.bind(this);
-      column.addEventListener("dragover", this._dragOver);
-      column.addEventListener("drop", this._drop);
-      column.addEventListener("dragenter", this._dragEnter);
-      column.addEventListener("dragleave", this._dragLeave);
-    });
-  }
-
-  toggleNewForm(event) {
-    const btn = event.currentTarget;
-    const column = btn.closest(".kanban-column");
-    if (!column) return;
-    const form = column.querySelector(".kanban-new-task");
-    if (!form) return;
-    const isHidden = form.hasAttribute("hidden");
-    if (isHidden) form.removeAttribute("hidden");
-    else form.setAttribute("hidden", "");
   }
 
   openNewModal(event) {
     const btn = event.currentTarget;
     const status = btn.dataset.status;
-    const modal = document.getElementById("kanban-new-task-modal");
-    if (!modal) return;
-    const statusField = modal.querySelector("#kanban_task_status");
-    if (statusField) statusField.value = status;
-    modal.removeAttribute("hidden");
+    if (this.hasStatusFieldTarget) this.statusFieldTarget.value = status;
+    if (!this.hasModalTarget) return;
+    this.modalTarget.removeAttribute("hidden");
     document.body.classList.add("kanban-modal-open");
   }
 
   closeModal() {
-    const modal = document.getElementById("kanban-new-task-modal");
-    if (!modal) return;
-    modal.setAttribute("hidden", "");
+    if (!this.hasModalTarget) return;
+    this.modalTarget.setAttribute("hidden", "");
     document.body.classList.remove("kanban-modal-open");
   }
 
@@ -134,11 +90,6 @@ export default class extends Controller {
     // show placeholder in appropriate position
     const after = this.getDragAfterElement(column, event.clientY);
 
-    if (!this.placeholder) {
-      this.placeholder = document.createElement("div");
-      this.placeholder.className = "kanban-placeholder";
-    }
-
     if (after == null) {
       column.appendChild(this.placeholder);
     } else {
@@ -170,9 +121,9 @@ export default class extends Controller {
     const newStatus = columnEl && columnEl.dataset.status;
     if (!taskId || !newStatus) return;
 
-    const card = this.element.querySelector(
-      `.kanban-card[data-task-id='${taskId}']`,
-    );
+    const card =
+      this.cardTargets.find((c) => c.dataset.taskId === taskId) ||
+      this.element.querySelector(`.kanban-card[data-task-id='${taskId}']`);
     if (!card) return;
 
     const previousParent = card.parentNode;
@@ -244,11 +195,7 @@ export default class extends Controller {
   }
 
   removePlaceholder() {
-    if (this.placeholder && this.placeholder.parentNode) {
-      this.placeholder.parentNode.removeChild(this.placeholder);
-    }
-
-    this.placeholder = null;
+    if (this.placeholder.parentNode) this.placeholder.remove();
   }
 
   getDragAfterElement(column, y) {
@@ -268,11 +215,7 @@ export default class extends Controller {
   showToast(message, type = "info") {
     const toast = document.createElement("div");
 
-    toast.className = `kanban-toast kanban-toast--$ {
-      type
-    }
-
-    `;
+    toast.className = `kanban-toast kanban-toast--${type}`;
     toast.textContent = message;
 
     Object.assign(toast.style, {

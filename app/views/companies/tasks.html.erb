@@ -1,4 +1,6 @@
 <h1>Kanban Board for <%=@company.name %></h1>
 <%=turbo_stream_from "company_#{@company.id}_kanban"%>
-<%=render partial: 'kanban_board', locals: { company: @company, tasks: @tasks } %>
-<%=render partial: 'task_modal', locals: { company: @company } %>
+<div data-controller="kanban">
+  <%=render partial: 'kanban_board', locals: { company: @company, tasks: @tasks } %>
+  <%=render partial: 'task_modal', locals: { company: @company } %>
+</div>
