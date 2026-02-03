@@ -26,9 +26,24 @@ class TasksController < ApplicationController
     respond_to do |format|
       if @task.save
         format.html { redirect_to @task, notice: "Task was successfully created." }
+        format.turbo_stream do
+          render turbo_stream: [
+            turbo_stream.replace(
+              "kanban-board",
+              partial: "companies/kanban_board",
+              locals: { company: @task.company, tasks: @task.company.tasks }
+            ),
+            turbo_stream.prepend(
+              "notices",
+              partial: "shared/notice",
+              locals: { notice: "Task was successfully created." }
+            )
+          ]
+        end
         format.json { render :show, status: :created, location: @task }
       else
         format.html { render :new, status: :unprocessable_entity }
+        format.turbo_stream { render turbo_stream: turbo_stream.replace("kanban-board", partial: "companies/kanban_board", locals: { company: @task.company, tasks: @task.company.tasks }) }
         format.json { render json: @task.errors, status: :unprocessable_entity }
       end
     end

@@ -1,0 +1,27 @@
+<div id="kanban-new-task-modal" class="kanban-modal" data-controller="kanban" hidden>
+  <div class="kanban-modal-backdrop" data-action="click->kanban#closeModal"></div>
+  <div class="kanban-modal-dialog">
+    <div class="kanban-modal-header d-flex justify-content-between align-items-center">
+      <h5 class="m-0">New Task</h5>
+      <button type="button" class="btn-close" aria-label="Close" data-action="click->kanban#closeModal"></button>
+    </div>
+    <div class="kanban-modal-body">
+      <%= form_with(model: Task.new, url: tasks_path, local: false, html: { data: { action: 'turbo:submit-end->kanban#onFormSubmitEnd' } }) do |f| %>
+        <%= f.hidden_field :company_id, value: company.id, id: 'kanban_task_company_id' %>
+        <%= f.hidden_field :status, value: '', id: 'kanban_task_status' %>
+        <div class="mb-2">
+          <%= f.label :name, class: 'form-label' %>
+          <%= f.text_field :name, placeholder: 'Task name', class: 'form-control', required: true %>
+        </div>
+        <div class="mb-2">
+          <%= f.label :description, class: 'form-label' %>
+          <%= f.text_area :description, placeholder: 'Description', rows: 3, class: 'form-control' %>
+        </div>
+        <div class="d-flex gap-2 justify-content-end">
+          <%= f.submit 'Create', class: 'btn btn-primary' %>
+          <button type="button" class="btn btn-secondary" data-action="click->kanban#closeModal">Cancel</button>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
